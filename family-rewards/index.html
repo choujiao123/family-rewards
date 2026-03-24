@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#6c63ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="家庭任务奖励">
+<title>家庭任务奖励系统</title>
+<link rel="manifest" href="data:application/json;charset=utf-8,%7B%22name%22%3A%22%E5%AE%B6%E5%BA%AD%E4%BB%BB%E5%8A%A1%E5%A5%96%E5%8A%B1%E7%B3%BB%E7%BB%9F%22%2C%22short_name%22%3A%22%E5%AE%B6%E5%BA%AD%E5%A5%96%E5%8A%B1%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%236c63ff%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAABmJLR0QA%2FwD%2FAP%2BgvaeTAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH6AEQBgcKnFBFkQAAAB1pVFh0Q29tbWVudAAAAAAAQ3JlYXRlZCB3aXRoIEdJTVBkLmUHAAAA%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+<style>
+  :root {
+    --keke-primary: #7ec8e3;
+    --keke-secondary: #b8e4f9;
+    --keke-accent: #4a9ebe;
+    --keke-bg: #e8f6fd;
+    --keke-card: #ffffff;
+    --keke-text: #2c6e8a;
+    --keke-gold: #f5c842;
+
+    --cheng-primary: #9b59b6;
+    --cheng-secondary: #6c3483;
+    --cheng-accent: #e056fd;
+    --cheng-bg: #1a0a2e;
+    --cheng-card: #2d1b4e;
+    --cheng-text: #e8d5ff;
+    --cheng-gold: #ffd700;
+
+    --parent-primary: #4a90d9;
+    --parent-secondary: #357abd;
+    --parent-bg: #f0f4f8;
+    --parent-card: #ffffff;
+    --parent-text: #2c3e50;
+    --parent-gold: #f39c12;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== HOME PAGE ===== */
+  .home-page {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .home-title {
+    color: white;
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+
+  .home-subtitle {
+    color: rgba(255,255,255,0.8);
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .identity-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .identity-card {
+    border: none;
+    border-radius: 20px;
+    padding: 24px 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .identity-card:active { transform: scale(0.97); }
+
+  .identity-card .card-emoji {
+    font-size: 40px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .identity-card .card-info { flex: 1; }
+  .identity-card .card-name { font-size: 20px; font-weight: 700; }
+  .identity-card .card-desc { font-size: 13px; opacity: 0.75; margin-top: 2px; }
+
+  .card-parent {
+    background: linear-gradient(135deg, #4a90d9, #357abd);
+    color: white;
+  }
+
+  .card-keke {
+    background: linear-gradient(135deg, #7ec8e3, #4a9ebe);
+    color: white;
+  }
+
+  .card-cheng {
+    background: linear-gradient(135deg, #9b59b6, #6c3483);
+    color: white;
+  }
+
+  /* ===== PAGES ===== */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ===== KEKE THEME ===== */
+  .keke-page {
+    background: var(--keke-bg);
+    color: var(--keke-text);
+  }
+
+  .keke-header {
+    background: linear-gradient(135deg, var(--keke-primary), var(--keke-accent));
+    padding: 20px 16px 16px;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(74,158,190,0.3);
+  }
+
+  .keke-header .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .keke-header .header-title {
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .keke-coins {
+    background: rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .keke-tabs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .keke-tab {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 12px;
+    padding: 6px 14px;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .keke-tab.active { background: rgba(255,255,255,0.45); font-weight: 600; }
+
+  .keke-content { padding: 16px; }
+
+  /* ===== CHENG THEME ===== */
+  .cheng-page {
+    background: var(--cheng-bg);
+    color: var(--cheng-text);
+  }
+
+  .cheng-header {
+    background: linear-gradient(135deg, #2d1b4e, #1a0a2e);
+    padding: 20px 16px 16px;
+    color: var(--cheng-text);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(155,89,182,0.4);
+    box-shadow: 0 2px 16px rgba(108,52,131,0.4);
+  }
+
+  .cheng-header .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .cheng-header .header-title {
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cheng-accent);
+    text-shadow: 0 0 12px rgba(224,86,253,0.5);
+  }
+
+  .cheng-coins {
+    background: rgba(155,89,182,0.3);
+    border: 1px solid rgba(224,86,253,0.4);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--cheng-gold);
+  }
+
+  .cheng-tabs {
+    display: flex;
+    gap: 8px;
+  }
+
+  .cheng-tab {
+    background: rgba(155,89,182,0.2);
+    border: 1px solid rgba(155,89,182,0.3);
+    border-radius: 12px;
+    padding: 6px 14px;
+    color: var(--cheng-text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .cheng-tab.active {
+    background: rgba(155,89,182,0.5);
+    border-color: var(--cheng-accent);
+    color: var(--cheng-accent);
+    font-weight: 600;
+  }
+
+  .cheng-content { padding: 16px; }
+
+  /* ===== PARENT THEME ===== */
+  .parent-page {
+    background: var(--parent-bg);
+    color: var(--parent-text);
+  }
+
+  .parent-header {
+    background: linear-gradient(135deg, var(--parent-primary), var(--parent-secondary));
+    padding: 20px 16px 16px;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(74,144,217,0.3);
+  }
+
+  .parent-header .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .parent-header .header-title {
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .parent-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .parent-tab {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 12px;
+    padding: 6px 12px;
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .parent-tab.active { background: rgba(255,255,255,0.45); font-weight: 600; }
+
+  .parent-content { padding: 16px; }
+
+  /* ===== CARDS ===== */
+  .task-card {
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .keke-page .task-card {
+    background: white;
+    border: 2px solid var(--keke-secondary);
+  }
+
+  .cheng-page .task-card {
+    background: var(--cheng-card);
+    border: 1px solid rgba(155,89,182,0.3);
+  }
+
+  .parent-page .task-card {
+    background: white;
+    border: 1px solid #e0e8f0;
+  }
+
+  .task-card .task-info { flex: 1; }
+  .task-card .task-name { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .task-card .task-coins { font-size: 13px; }
+  .task-card .task-status { font-size: 12px; margin-top: 4px; }
+
+  .keke-page .task-coins { color: var(--keke-accent); }
+  .cheng-page .task-coins { color: var(--cheng-accent); }
+  .parent-page .task-coins { color: var(--parent-primary); }
+
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn:active { transform: scale(0.95); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-keke-primary {
+    background: linear-gradient(135deg, var(--keke-primary), var(--keke-accent));
+    color: white;
+  }
+
+  .btn-cheng-primary {
+    background: linear-gradient(135deg, var(--cheng-primary), var(--cheng-secondary));
+    color: white;
+    box-shadow: 0 0 12px rgba(155,89,182,0.4);
+  }
+
+  .btn-parent-primary {
+    background: linear-gradient(135deg, var(--parent-primary), var(--parent-secondary));
+    color: white;
+  }
+
+  .btn-success { background: #27ae60; color: white; }
+  .btn-danger { background: #e74c3c; color: white; }
+  .btn-warning { background: #f39c12; color: white; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+  .status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .badge-pending { background: #fff3cd; color: #856404; }
+  .badge-approved { background: #d4edda; color: #155724; }
+  .badge-rejected { background: #f8d7da; color: #721c24; }
+
+  /* ===== REWARD CARD ===== */
+  .reward-card {
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .keke-page .reward-card {
+    background: linear-gradient(135deg, #fff9e6, #fff3cc);
+    border: 2px solid #f5c842;
+  }
+
+  .cheng-page .reward-card {
+    background: linear-gradient(135deg, #2d1b4e, #3d2060);
+    border: 1px solid rgba(255,215,0,0.3);
+  }
+
+  .reward-card .reward-info { flex: 1; }
+  .reward-card .reward-name { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .reward-card .reward-cost { font-size: 14px; font-weight: 700; }
+
+  .keke-page .reward-cost { color: #c8960c; }
+  .cheng-page .reward-cost { color: var(--cheng-gold); }
+
+  /* ===== SECTION TITLE ===== */
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .keke-page .section-title { color: var(--keke-accent); }
+  .cheng-page .section-title { color: var(--cheng-accent); }
+  .parent-page .section-title { color: var(--parent-primary); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    width: 100%;
+    max-width: 400px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #2c3e50;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 6px;
+  }
+
+  .form-input, .form-select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid #e0e8f0;
+    border-radius: 10px;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: inherit;
+  }
+
+  .form-input:focus, .form-select:focus { border-color: #4a90d9; }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .modal-actions .btn { flex: 1; padding: 12px; font-size: 15px; }
+
+  /* ===== COIN BALANCE ===== */
+  .coin-balance-card {
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .keke-page .coin-balance-card {
+    background: linear-gradient(135deg, var(--keke-primary), var(--keke-accent));
+    color: white;
+  }
+
+  .cheng-page .coin-balance-card {
+    background: linear-gradient(135deg, #2d1b4e, #4a2080);
+    border: 1px solid rgba(224,86,253,0.3);
+    color: var(--cheng-text);
+  }
+
+  .coin-balance-amount {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    margin: 8px 0;
+  }
+
+  .keke-page .coin-balance-amount { color: var(--keke-gold); text-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .cheng-page .coin-balance-amount { color: var(--cheng-gold); text-shadow: 0 0 20px rgba(255,215,0,0.5); }
+
+  /* ===== PARENT STATS ===== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e0e8f0;
+  }
+
+  .stat-card .stat-name { font-size: 13px; color: #888; margin-bottom: 4px; }
+  .stat-card .stat-value { font-size: 28px; font-weight: 800; color: var(--parent-primary); }
+  .stat-card .stat-emoji { font-size: 24px; margin-bottom: 4px; }
+
+  /* ===== HISTORY ===== */
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    font-size: 14px;
+  }
+
+  .history-item:last-child { border-bottom: none; }
+  .history-item .hist-icon { font-size: 20px; flex-shrink: 0; }
+  .history-item .hist-info { flex: 1; }
+  .history-item .hist-name { font-weight: 600; }
+  .history-item .hist-time { font-size: 11px; color: #999; margin-top: 2px; }
+  .history-item .hist-amount { font-weight: 700; font-size: 15px; }
+  .hist-amount.positive { color: #27ae60; }
+  .hist-amount.negative { color: #e74c3c; }
+
+  /* ===== BACK BUTTON ===== */
+  .back-btn {
+    background: rgba(255,255,255,0.25);
+    border: none;
+    border-radius: 10px;
+    padding: 6px 12px;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .back-btn:active { opacity: 0.8; }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    opacity: 0.6;
+  }
+
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state .empty-text { font-size: 15px; }
+
+  /* ===== FAB ===== */
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    transition: transform 0.15s;
+  }
+
+  .fab:active { transform: scale(0.9); }
+  .fab-parent { background: linear-gradient(135deg, var(--parent-primary), var(--parent-secondary)); color: white; }
+
+  /* ===== PENDING REVIEW ===== */
+  .review-card {
+    background: white;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border-left: 4px solid #f39c12;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .review-card .review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .review-card .review-name { font-size: 15px; font-weight: 700; color: #2c3e50; }
+  .review-card .review-meta { font-size: 12px; color: #888; margin-bottom: 10px; }
+  .review-card .review-actions { display: flex; gap: 8px; }
+
+  /* ===== COIN ADJUST ===== */
+  .coin-adjust-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    border: 1px solid #e0e8f0;
+  }
+
+  .coin-adjust-row .child-info { flex: 1; }
+  .coin-adjust-row .child-name { font-size: 16px; font-weight: 700; color: #2c3e50; }
+  .coin-adjust-row .child-balance { font-size: 14px; color: #888; }
+  .coin-adjust-row .child-coins { font-size: 22px; font-weight: 800; color: var(--parent-gold); }
+
+  /* ===== LOGIN ===== */
+  .login-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .login-overlay.active { display: flex; }
+
+  .login-box {
+    background: white;
+    border-radius: 24px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  .login-icon { font-size: 48px; margin-bottom: 12px; }
+  .login-title { font-size: 22px; font-weight: 700; color: #2c3e50; margin-bottom: 6px; }
+  .login-subtitle { font-size: 14px; color: #888; margin-bottom: 24px; }
+
+  .pin-input {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .pin-digit {
+    width: 52px;
+    height: 60px;
+    border: 2px solid #e0e8f0;
+    border-radius: 12px;
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+    color: #2c3e50;
+  }
+
+  .pin-digit:focus { border-color: #4a90d9; }
+
+  .login-error {
+    color: #e74c3c;
+    font-size: 13px;
+    margin-bottom: 12px;
+    min-height: 18px;
+  }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    z-index: 9999;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== SCROLLABLE CONTENT ===== */
+  .scrollable { overflow-y: auto; }
+
+  /* ===== CHENG GLOW EFFECTS ===== */
+  .cheng-page .task-card {
+    box-shadow: 0 2px 12px rgba(155,89,182,0.2);
+  }
+
+  .cheng-page .reward-card {
+    box-shadow: 0 2px 12px rgba(255,215,0,0.15);
+  }
+
+  /* ===== KEKE DECORATIONS ===== */
+  .keke-page .task-card {
+    border-radius: 20px;
+  }
+
+  .keke-page .reward-card {
+    border-radius: 20px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (min-width: 480px) {
+    .identity-cards { max-width: 400px; }
+    .identity-card { padding: 28px 32px; }
+    .identity-card .card-emoji { font-size: 48px; }
+    .identity-card .card-name { font-size: 22px; }
+  }
+
+  /* ===== PENDING COUNT BADGE ===== */
+  .pending-badge {
+    background: #e74c3c;
+    color: white;
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-left: 4px;
+  }
+
+  /* ===== TASK ASSIGNED TO ===== */
+  .task-assignee {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    display: inline-block;
+    margin-top: 4px;
+  }
+
+  .assignee-keke { background: #e8f6fd; color: var(--keke-accent); }
+  .assignee-cheng { background: #f3e5f5; color: var(--cheng-primary); }
+  .assignee-both { background: #e8f5e9; color: #27ae60; }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    height: 1px;
+    background: rgba(0,0,0,0.08);
+    margin: 16px 0;
+  }
+
+  .cheng-page .divider { background: rgba(155,89,182,0.2); }
+</style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Login Overlay -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="login-icon">🔐</div>
+    <div class="login-title">家长登录</div>
+    <div class="login-subtitle">请输入4位密码</div>
+    <div class="pin-input">
+      <input class="pin-digit" type="password" maxlength="1" inputmode="numeric" id="pin0">
+      <input class="pin-digit" type="password" maxlength="1" inputmode="numeric" id="pin1">
+      <input class="pin-digit" type="password" maxlength="1" inputmode="numeric" id="pin2">
+      <input class="pin-digit" type="password" maxlength="1" inputmode="numeric" id="pin3">
+    </div>
+    <div class="login-error" id="loginError"></div>
+    <button class="btn btn-parent-primary" style="width:100%;padding:14px;font-size:16px;" onclick="checkLogin()">确认登录</button>
+    <button class="btn" style="width:100%;padding:12px;font-size:14px;margin-top:10px;background:#f0f4f8;color:#888;" onclick="closeLogin()">取消</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page home-page active" id="homePage">
+  <div class="home-title">🏠 家庭任务奖励</div>
+  <div class="home-subtitle">完成任务，赢取金币，兑换奖励！</div>
+  <div class="identity-cards">
+    <button class="identity-card card-parent" onclick="enterParent()">
+      <div class="card-emoji">👨‍👩‍👧‍👦</div>
+      <div class="card-info">
+        <div class="card-name">家长</div>
+        <div class="card-desc">管理任务与奖励</div>
+      </div>
+      <span>›</span>
+    </button>
+    <button class="identity-card card-keke" onclick="enterKeke()">
+      <div class="card-emoji">🐶💙</div>
+      <div class="card-info">
+        <div class="card-name">可可</div>
+        <div class="card-desc">姐姐 · 14岁 ☁️</div>
+      </div>
+      <span>›</span>
+    </button>
+    <button class="identity-card card-cheng" onclick="enterCheng()">
+      <div class="card-emoji">🧸💜</div>
+      <div class="card-info">
+        <div class="card-name">诚诚</div>
+        <div class="card-desc">弟弟 · 5岁半 👾</div>
+      </div>
+      <span>›</span>
+    </button>
+  </div>
+</div>
+
+<!-- KEKE PAGE -->
+<div class="page keke-page" id="kekePage">
+  <div class="keke-header">
+    <div class="header-top">
+      <div class="header-title">🐶 可可的空间 ☁️</div>
+      <div class="keke-coins">🪙 <span id="kekeCoinsDisplay">0</span></div>
+    </div>
+    <div class="keke-tabs">
+      <button class="keke-tab active" onclick="kekeTab('tasks', this)">📋 任务</button>
+      <button class="keke-tab" onclick="kekeTab('rewards', this)">🎁 奖励</button>
+      <button class="keke-tab" onclick="kekeTab('history', this)">📜 记录</button>
+      <button class="back-btn" onclick="goHome()" style="margin-left:auto;">← 返回</button>
+    </div>
+  </div>
+  <div class="keke-content" id="kekeContent"></div>
+</div>
+
+<!-- CHENG PAGE -->
+<div class="page cheng-page" id="chengPage">
+  <div class="cheng-header">
+    <div class="header-top">
+      <div class="header-title">🧸 诚诚的空间 👾</div>
+      <div class="cheng-coins">🪙 <span id="chengCoinsDisplay">0</span></div>
+    </div>
+    <div class="cheng-tabs">
+      <button class="cheng-tab active" onclick="chengTab('tasks', this)">📋 任务</button>
+      <button class="cheng-tab" onclick="chengTab('rewards', this)">🎁 奖励</button>
+      <button class="cheng-tab" onclick="chengTab('history', this)">📜 记录</button>
+      <button class="back-btn" onclick="goHome()" style="margin-left:auto;background:rgba(155,89,182,0.3);border:1px solid rgba(155,89,182,0.4);">← 返回</button>
+    </div>
+  </div>
+  <div class="cheng-content" id="chengContent"></div>
+</div>
+
+<!-- PARENT PAGE -->
+<div class="page parent-page" id="parentPage">
+  <div class="parent-header">
+    <div class="header-top">
+      <div class="header-title">👨‍👩‍👧‍👦 家长管理</div>
+      <button class="back-btn" onclick="goHome()">← 退出</button>
+    </div>
+    <div class="parent-tabs">
+      <button class="parent-tab active" onclick="parentTab('review', this)">✅ 审核 <span class="pending-badge" id="pendingBadge" style="display:none">0</span></button>
+      <button class="parent-tab" onclick="parentTab('tasks', this)">📋 任务</button>
+      <button class="parent-tab" onclick="parentTab('rewards', this)">🎁 奖励</button>
+      <button class="parent-tab" onclick="parentTab('coins', this)">🪙 金币</button>
+    </div>
+  </div>
+  <div class="parent-content" id="parentContent"></div>
+</div>
+
+<script>
+// ===== DATA STORE =====
+const DEFAULT_DATA = {
+  password: '1234',
+  coins: { keke: 0, cheng: 0 },
+  tasks: [
+    { id: 't1', name: '完成作业', coins: 30, assignee: 'keke', active: true },
+    { id: 't2', name: '做家务', coins: 20, assignee: 'keke', active: true },
+    { id: 't3', name: '练习才艺', coins: 25, assignee: 'keke', active: true },
+    { id: 't4', name: '收拾玩具', coins: 15, assignee: 'cheng', active: true },
+    { id: 't5', name: '好好吃饭', coins: 10, assignee: 'cheng', active: true },
+    { id: 't6', name: '午睡', coins: 20, assignee: 'cheng', active: true },
+  ],
+  rewards: [
+    { id: 'r1', name: '看动画片30分钟', coins: 30, active: true },
+    { id: 'r2', name: '玩游戏1小时', coins: 50, active: true },
+    { id: 'r3', name: '买零食', coins: 40, active: true },
+    { id: 'r4', name: '周末出去玩', coins: 100, active: true },
+  ],
+  submissions: [],  // { id, type:'task'|'reward', refId, child, status:'pending'|'approved'|'rejected', time, name, coins }
+  history: [],      // { id, child, type, name, amount, time, note }
+};
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem('familyRewards');
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    return JSON.parse(raw);
+  } catch(e) {
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+}
+
+function saveData(data) {
+  localStorage.setItem('familyRewards', JSON.stringify(data));
+}
+
+function getData() {
+  return loadData();
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  const now = new Date();
+  const diff = now - d;
+  if (diff < 60000) return '刚刚';
+  if (diff < 3600000) return Math.floor(diff/60000) + '分钟前';
+  if (diff < 86400000) return Math.floor(diff/3600000) + '小时前';
+  return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ===== NAVIGATION =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  showPage('homePage');
+}
+
+// ===== LOGIN =====
+function enterParent() {
+  document.getElementById('loginOverlay').classList.add('active');
+  document.getElementById('loginError').textContent = '';
+  ['pin0','pin1','pin2','pin3'].forEach(id => document.getElementById(id).value = '');
+  setTimeout(() => document.getElementById('pin0').focus(), 100);
+}
+
+function closeLogin() {
+  document.getElementById('loginOverlay').classList.remove('active');
+}
+
+function checkLogin() {
+  const pin = ['pin0','pin1','pin2','pin3'].map(id => document.getElementById(id).value).join('');
+  const data = getData();
+  if (pin === data.password) {
+    closeLogin();
+    showPage('parentPage');
+    parentTab('review', document.querySelector('.parent-tab'));
+    updatePendingBadge();
+  } else {
+    document.getElementById('loginError').textContent = '密码错误，请重试';
+    ['pin0','pin1','pin2','pin3'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('pin0').focus();
+  }
+}
+
+// PIN input auto-advance
+document.querySelectorAll('.pin-digit').forEach((el, i) => {
+  el.addEventListener('input', () => {
+    if (el.value && i < 3) document.getElementById('pin' + (i+1)).focus();
+    if (i === 3 && el.value) checkLogin();
+  });
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !el.value && i > 0) document.getElementById('pin' + (i-1)).focus();
+    if (e.key === 'Enter') checkLogin();
+  });
+});
+
+// ===== KEKE =====
+let kekeCurrentTab = 'tasks';
+
+function enterKeke() {
+  showPage('kekePage');
+  kekeTab('tasks', document.querySelector('.keke-tab'));
+  updateKekeCoins();
+}
+
+function updateKekeCoins() {
+  const data = getData();
+  document.getElementById('kekeCoinsDisplay').textContent = data.coins.keke;
+}
+
+function kekeTab(tab, btn) {
+  kekeCurrentTab = tab;
+  document.querySelectorAll('.keke-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderKekeContent(tab);
+}
+
+function renderKekeContent(tab) {
+  const data = getData();
+  const el = document.getElementById('kekeContent');
+
+  if (tab === 'tasks') {
+    const tasks = data.tasks.filter(t => t.active && (t.assignee === 'keke' || t.assignee === 'both'));
+    const pendingSubs = data.submissions.filter(s => s.child === 'keke' && s.type === 'task' && s.status === 'pending');
+    const pendingTaskIds = pendingSubs.map(s => s.refId);
+
+    let html = `<div class="coin-balance-card">
+      <div style="font-size:14px;opacity:0.85;">💙 我的金币</div>
+      <div class="coin-balance-amount">🪙 ${data.coins.keke}</div>
+      <div style="font-size:13px;opacity:0.75;">继续加油，可可！☁️</div>
+    </div>`;
+
+    html += `<div class="section-title">📋 我的任务</div>`;
+
+    if (tasks.length === 0) {
+      html += `<div class="empty-state"><div class="empty-icon">🐶</div><div class="empty-text">暂时没有任务哦～</div></div>`;
+    } else {
+      tasks.forEach(task => {
+        const isPending = pendingTaskIds.includes(task.id);
+        html += `<div class="task-card">
+          <div style="font-size:28px;">📝</div>
+          <div class="task-info">
+            <div class="task-name">${task.name}</div>
+            <div class="task-coins">+${task.coins} 🪙</div>
+            ${isPending ? '<div class="task-status"><span class="status-badge badge-pending">⏳ 等待审核</span></div>' : ''}
+          </div>
+          ${isPending ? '' : `<button class="btn btn-keke-primary btn-sm" onclick="submitTask('keke','${task.id}')">完成 ✓</button>`}
+        </div>`;
+      });
+    }
+    el.innerHTML = html;
+
+  } else if (tab === 'rewards') {
+    const rewards = data.rewards.filter(r => r.active);
+    const balance = data.coins.keke;
+
+    let html = `<div class="section-title">🎁 可兑换的奖励</div>
+    <div style="background:rgba(126,200,227,0.15);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--keke-accent);">
+      💙 当前余额：<strong>${balance} 🪙</strong>
+    </div>`;
+
+    if (rewards.length === 0) {
+      html += `<div class="empty-state"><div class="empty-icon">🎁</div><div class="empty-text">暂时没有奖励哦～</div></div>`;
+    } else {
+      const pendingSubs = data.submissions.filter(s => s.child === 'keke' && s.type === 'reward' && s.status === 'pending');
+      const pendingRewardIds = pendingSubs.map(s => s.refId);
+
+      rewards.forEach(reward => {
+        const canAfford = balance >= reward.coins;
+        const isPending = pendingRewardIds.includes(reward.id);
+        html += `<div class="reward-card">
+          <div style="font-size:28px;">🎀</div>
+          <div class="reward-info">
+            <div class="reward-name">${reward.name}</div>
+            <div class="reward-cost">🪙 ${reward.coins} 金币</div>
+            ${isPending ? '<div style="margin-top:4px;"><span class="status-badge badge-pending">⏳ 等待审核</span></div>' : ''}
+          </div>
+          ${isPending ? '' : `<button class="btn btn-keke-primary btn-sm" ${canAfford ? '' : 'disabled'} onclick="redeemReward('keke','${reward.id}')">${canAfford ? '兑换' : '不够'}</button>`}
+        </div>`;
+      });
+    }
+    el.innerHTML = html;
+
+  } else if (tab === 'history') {
+    const history = data.history.filter(h => h.child === 'keke').slice().reverse();
+    let html = `<div class="section-title">📜 金币记录</div>`;
+
+    if (history.length === 0) {
+      html += `<div class="empty-state"><div class="empty-icon">📜</div><div class="empty-text">还没有记录哦～</div></div>`;
+    } else {
+      html += `<div style="background:white;border-radius:16px;padding:4px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">`;
+      history.forEach(h => {
+        const isPos = h.amount > 0;
+        html += `<div class="history-item">
+          <div class="hist-icon">${isPos ? '⬆️' : '⬇️'}</div>
+          <div class="hist-info">
+            <div class="hist-name">${h.name}</div>
+            <div class="hist-time">${formatTime(h.time)}</div>
+          </div>
+          <div class="hist-amount ${isPos ? 'positive' : 'negative'}">${isPos ? '+' : ''}${h.amount} 🪙</div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+    el.innerHTML = html;
+  }
+}
+
+function submitTask(child, taskId) {
+  const data = getData();
+  const task = data.tasks.find(t => t.id === taskId);
+  if (!task) return;
+
+  data.submissions.push({
+    id: uid(), type: 'task', refId: taskId,
+    child, status: 'pending', time: Date.now(),
+    name: task.name, coins: task.coins
+  });
+  saveData(data);
+  showToast('✅ 已提交，等待家长审核！');
+  renderKekeContent(kekeCurrentTab);
+}
+
+function redeemReward(child, rewardId) {
+  const data = getData();
+  const reward = data.rewards.find(r => r.id === rewardId);
+  if (!reward) return;
+  if (data.coins[child] < reward.coins) { showToast('金币不够哦～'); return; }
+
+  data.submissions.push({
+    id: uid(), type: 'reward', refId: rewardId,
+    child, status: 'pending', time: Date.now(),
+    name: reward.name, coins: reward.coins
+  });
+  saveData(data);
+  showToast('🎁 兑换申请已提交，等待家长审核！');
+  if (child === 'keke') renderKekeContent(kekeCurrentTab);
+  else renderChengContent(chengCurrentTab);
+}
+
+// ===== CHENG =====
+let chengCurrentTab = 'tasks';
+
+function enterCheng() {
+  showPage('chengPage');
+  chengTab('tasks', document.querySelector('.cheng-tab'));
+  updateChengCoins();
+}
+
+function updateChengCoins() {
+  const data = getData();
+  document.getElementById('chengCoinsDisplay').textContent = data.coins.cheng;
+}
+
+function chengTab(tab, btn) {
+  chengCurrentTab = tab;
+  document.querySelectorAll('.cheng-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderChengContent(tab);
+}
+
+function renderChengContent(tab) {
+  const data = getData();
+  const el = document.getElementById('chengContent');
+
+  if (tab === 'tasks') {
+    const tasks = data.tasks.filter(t => t.active && (t.assignee === 'cheng' || t.assignee === 'both'));
+    const pendingSubs = data.submissions.filter(s => s.child === 'cheng' && s.type === 'task' && s.status === 'pending');
+    const pendingTaskIds = pendingSubs.map(s => s.refId);
+
+    let html = `<div class="coin-balance-card">
+      <div style="font-size:14px;opacity:0.85;">💜 我的金币</div>
+      <div class="coin-balance-amount">🪙 ${data.coins.cheng}</div>
+      <div style="font-size:13px;opacity:0.75;">加油诚诚！👾</div>
+    </div>`;
+
+    html += `<div class="section-title">📋 我的任务</div>`;
+
+    if (tasks.length === 0) {
+      html += `<div class="empty-state"><div class="empty-icon">🧸</div><div class="empty-text">暂时没有任务哦～</div></div>`;
+    } else {
+      tasks.forEach(task => {
+        const isPending = pendingTaskIds.includes(task.id);
+        html += `<div class="task-card">
+          <div style="font-size:28px;">📝</div>
+          <div class="task-info">
+            <div class="task-name">${task.name}</div>
+            <div class="task-coins">+${task.coins} 🪙</div>
+            ${isPending ? '<div class="task-status"><span class="status-badge badge-pending">⏳ 等待审核</span></div>' : ''}
+          </div>
+          ${isPending ? '' : `<button class="btn btn-cheng-primary btn-sm" onclick="submitTask('cheng','${task.id}')">完成 ✓</button>`}
+        </div>`;
+      });
+    }
+    el.innerHTML = html;
+
+  } else if (tab === 'rewards') {
+    const rewards = data.rewards.filter(r => r.active);
+    const balance = data.coins.cheng;
+
+    let html = `<div class="section-title">🎁 可兑换的奖励</div>
+    <div style="background:rgba(155,89,182,0.15);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--cheng-accent);">
+      💜 当前余额：<strong>${balance} 🪙</strong>
+    </div>`;
+
+    if (rewards.length === 0) {
+      html += `<div class="empty-state"><div class="empty-icon">🎁</div><div class="empty-text">暂时没有奖励哦～</div></div>`;
+    } else {
+      const pendingSubs = data.submissions.filter(s => s.child === 'cheng' && s.type === 'reward' && s.status === 'pending');
+      const pendingRewardIds = pendingSubs.map(s => s.refId);
+
+      rewards.forEach(reward => {
+        const canAfford = balance >= reward.coins;
+        const isPending = pendingRewardIds.includes(reward.id);
+        html += `<div class="reward-card">
+          <div style="font-size:28px;">🎮</div>
+          <div class="reward-info">
+            <div class="reward-name">${reward.name}</div>
+            <div class="reward-cost">🪙 ${reward.coins} 金币</div>
+            ${isPending ? '<div style="margin-top:4px;"><span class="status-badge badge-pending">⏳ 等待审核</span></div>' : ''}
+          </div>
+          ${isPending ? '' : `<button class="btn btn-cheng-primary btn-sm" ${canAfford ? '' : 'disabled'} onclick="redeemReward('cheng','${reward.id}')">${canAfford ? '兑换' : '不够'}</button>`}
+        </div>`;
+      });
+    }
+    el.innerHTML = html;
+
+  } else if (tab === 'history') {
+    const history = data.history.filter(h => h.child === 'cheng').slice().reverse();
+    let html = `<div class="section-title">📜 金币记录</div>`;
+
+    if (history.length === 0) {
+      html += `<div class="empty-state"><div class="empty-icon">📜</div><div class="empty-text">还没有记录哦～</div></div>`;
+    } else {
+      html += `<div style="background:var(--cheng-card);border-radius:16px;padding:4px 16px;border:1px solid rgba(155,89,182,0.3);">`;
+      history.forEach(h => {
+        const isPos = h.amount > 0;
+        html += `<div class="history-item" style="border-bottom-color:rgba(155,89,182,0.15);">
+          <div class="hist-icon">${isPos ? '⬆️' : '⬇️'}</div>
+          <div class="hist-info">
+            <div class="hist-name" style="color:var(--cheng-text);">${h.name}</div>
+            <div class="hist-time">${formatTime(h.time)}</div>
+          </div>
+          <div class="hist-amount ${isPos ? 'positive' : 'negative'}">${isPos ? '+' : ''}${h.amount} 🪙</div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+    el.innerHTML = html;
+  }
+}
+
+// ===== PARENT =====
+let parentCurrentTab = 'review';
+
+function updatePendingBadge() {
+  const data = getData();
+  const count = data.submissions.filter(s => s.status === 'pending').length;
+  const badge = document.getElementById('pendingBadge');
+  if (count > 0) {
+    badge.textContent = count;
+    badge.style.display = 'inline';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function parentTab(tab, btn) {
+  parentCurrentTab = tab;
+  document.querySelectorAll('.parent-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderParentContent(tab);
+  updatePendingBadge();
+}
+
+function renderParentContent(tab) {
+  const data = getData();
+  const el = document.getElementById('parentContent');
+
+  if (tab === 'review') {
+    const pending = data.submissions.filter(s => s.status === 'pending');
+    const recent = data.submissions.filter(s => s.status !== 'pending').slice().reverse().slice(0, 10);
+
+    let html = `<div class="section-title">⏳ 待审核 (${pending.length})</div>`;
+
+    if (pending.length === 0) {
+      html += `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">没有待审核的内容</div></div>`;
+    } else {
+      pending.forEach(sub => {
+        const childName = sub.child === 'keke' ? '可可 🐶' : '诚诚 🧸';
+        const typeLabel = sub.type === 'task' ? '完成任务' : '兑换奖励';
+        html += `<div class="review-card">
+          <div class="review-header">
+            <div class="review-name">${sub.name}</div>
+            <span class="status-badge badge-pending">${typeLabel}</span>
+          </div>
+          <div class="review-meta">${childName} · ${formatTime(sub.time)} · ${sub.type === 'task' ? '+' : '-'}${sub.coins} 🪙</div>
+          <div class="review-actions">
+            <button class="btn btn-success btn-sm" onclick="reviewSub('${sub.id}','approved')">✅ 通过</button>
+            <button class="btn btn-danger btn-sm" onclick="reviewSub('${sub.id}','rejected')">❌ 拒绝</button>
+          </div>
+        </div>`;
+      });
+    }
+
+    if (recent.length > 0) {
+      html += `<div class="divider"></div><div class="section-title">📋 最近审核</div>`;
+      recent.forEach(sub => {
+        const childName = sub.child === 'keke' ? '可可' : '诚诚';
+        const badgeClass = sub.status === 'approved' ? 'badge-approved' : 'badge-rejected';
+        const badgeText = sub.status === 'approved' ? '✅ 已通过' : '❌ 已拒绝';
+        html += `<div style="background:white;border-radius:12px;padding:12px 14px;margin-bottom:8px;border:1px solid #e0e8f0;display:flex;align-items:center;gap:10px;">
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:600;color:#2c3e50;">${sub.name}</div>
+            <div style="font-size:12px;color:#888;margin-top:2px;">${childName} · ${formatTime(sub.time)}</div>
+          </div>
+          <span class="status-badge ${badgeClass}">${badgeText}</span>
+        </div>`;
+      });
+    }
+
+    el.innerHTML = html;
+
+  } else if (tab === 'tasks') {
+    const tasks = data.tasks;
+    let html = `<div class="section-title">📋 任务管理</div>`;
+
+    tasks.forEach(task => {
+      const assigneeLabel = task.assignee === 'keke' ? '可可' : task.assignee === 'cheng' ? '诚诚' : '两人';
+      const assigneeClass = task.assignee === 'keke' ? 'assignee-keke' : task.assignee === 'cheng' ? 'assignee-cheng' : 'assignee-both';
+      html += `<div class="task-card" style="${task.active ? '' : 'opacity:0.5;'}">
+        <div style="font-size:24px;">📝</div>
+        <div class="task-info">
+          <div class="task-name">${task.name}</div>
+          <div class="task-coins">+${task.coins} 🪙</div>
+          <span class="task-assignee ${assigneeClass}">${assigneeLabel}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+          <button class="btn btn-parent-primary btn-sm" onclick="editTask('${task.id}')">编辑</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTask('${task.id}')">删除</button>
+        </div>
+      </div>`;
+    });
+
+    html += `<button class="btn btn-parent-primary" style="width:100%;padding:14px;margin-top:8px;" onclick="addTask()">➕ 添加任务</button>`;
+    el.innerHTML = html;
+
+  } else if (tab === 'rewards') {
+    const rewards = data.rewards;
+    let html = `<div class="section-title">🎁 奖励管理</div>`;
+
+    rewards.forEach(reward => {
+      html += `<div class="reward-card" style="background:white;border:1px solid #e0e8f0;${reward.active ? '' : 'opacity:0.5;'}">
+        <div style="font-size:24px;">🎁</div>
+        <div class="reward-info">
+          <div class="reward-name" style="color:#2c3e50;">${reward.name}</div>
+          <div class="reward-cost" style="color:var(--parent-gold);">🪙 ${reward.coins} 金币</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+          <button class="btn btn-parent-primary btn-sm" onclick="editReward('${reward.id}')">编辑</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteReward('${reward.id}')">删除</button>
+        </div>
+      </div>`;
+    });
+
+    html += `<button class="btn btn-parent-primary" style="width:100%;padding:14px;margin-top:8px;" onclick="addReward()">➕ 添加奖励</button>`;
+    el.innerHTML = html;
+
+  } else if (tab === 'coins') {
+    const kekeHistory = data.history.filter(h => h.child === 'keke').slice().reverse().slice(0, 5);
+    const chengHistory = data.history.filter(h => h.child === 'cheng').slice().reverse().slice(0, 5);
+
+    let html = `
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-emoji">🐶</div>
+        <div class="stat-name">可可的金币</div>
+        <div class="stat-value">${data.coins.keke}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-emoji">🧸</div>
+        <div class="stat-name">诚诚的金币</div>
+        <div class="stat-value">${data.coins.cheng}</div>
+      </div>
+    </div>
+
+    <div class="section-title">🪙 手动调整金币</div>
+    <div class="coin-adjust-row">
+      <div style="font-size:28px;">🐶</div>
+      <div class="child-info">
+        <div class="child-name">可可</div>
+        <div class="child-balance">当前余额</div>
+      </div>
+      <div class="child-coins">${data.coins.keke} 🪙</div>
+      <button class="btn btn-parent-primary btn-sm" onclick="adjustCoins('keke')">调整</button>
+    </div>
+    <div class="coin-adjust-row">
+      <div style="font-size:28px;">🧸</div>
+      <div class="child-info">
+        <div class="child-name">诚诚</div>
+        <div class="child-balance">当前余额</div>
+      </div>
+      <div class="child-coins">${data.coins.cheng} 🪙</div>
+      <button class="btn btn-parent-primary btn-sm" onclick="adjustCoins('cheng')">调整</button>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title">📜 可可的记录</div>`;
+
+    if (kekeHistory.length === 0) {
+      html += `<div style="color:#888;font-size:14px;padding:8px 0;">暂无记录</div>`;
+    } else {
+      html += `<div style="background:white;border-radius:16px;padding:4px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);margin-bottom:16px;">`;
+      kekeHistory.forEach(h => {
+        const isPos = h.amount > 0;
+        html += `<div class="history-item">
+          <div class="hist-icon">${isPos ? '⬆️' : '⬇️'}</div>
+          <div class="hist-info"><div class="hist-name">${h.name}</div><div class="hist-time">${formatTime(h.time)}</div></div>
+          <div class="hist-amount ${isPos ? 'positive' : 'negative'}">${isPos ? '+' : ''}${h.amount} 🪙</div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    html += `<div class="section-title">📜 诚诚的记录</div>`;
+    if (chengHistory.length === 0) {
+      html += `<div style="color:#888;font-size:14px;padding:8px 0;">暂无记录</div>`;
+    } else {
+      html += `<div style="background:white;border-radius:16px;padding:4px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">`;
+      chengHistory.forEach(h => {
+        const isPos = h.amount > 0;
+        html += `<div class="history-item">
+          <div class="hist-icon">${isPos ? '⬆️' : '⬇️'}</div>
+          <div class="hist-info"><div class="hist-name">${h.name}</div><div class="hist-time">${formatTime(h.time)}</div></div>
+          <div class="hist-amount ${isPos ? 'positive' : 'negative'}">${isPos ? '+' : ''}${h.amount} 🪙</div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    el.innerHTML = html;
+  }
+}
+
+// ===== REVIEW =====
+function reviewSub(subId, status) {
+  const data = getData();
+  const sub = data.submissions.find(s => s.id === subId);
+  if (!sub) return;
+
+  sub.status = status;
+  sub.reviewTime = Date.now();
+
+  if (status === 'approved') {
+    if (sub.type === 'task') {
+      data.coins[sub.child] += sub.coins;
+      data.history.push({ id: uid(), child: sub.child, type: 'task', name: sub.name, amount: sub.coins, time: Date.now() });
+      showToast(`✅ 已通过！${sub.child === 'keke' ? '可可' : '诚诚'} +${sub.coins} 🪙`);
+    } else {
+      data.coins[sub.child] -= sub.coins;
+      data.history.push({ id: uid(), child: sub.child, type: 'reward', name: sub.name, amount: -sub.coins, time: Date.now() });
+      showToast(`🎁 奖励已兑换！${sub.child === 'keke' ? '可可' : '诚诚'} -${sub.coins} 🪙`);
+    }
+  } else {
+    showToast('❌ 已拒绝');
+  }
+
+  saveData(data);
+  renderParentContent(parentCurrentTab);
+  updatePendingBadge();
+}
+
+// ===== TASK CRUD =====
+function addTask() {
+  showModal(`
+    <div class="modal-title">➕ 添加任务</div>
+    <div class="form-group">
+      <label class="form-label">任务名称</label>
+      <input class="form-input" id="mTaskName" placeholder="例如：完成作业">
+    </div>
+    <div class="form-group">
+      <label class="form-label">金币数量</label>
+      <input class="form-input" id="mTaskCoins" type="number" min="1" placeholder="例如：20">
+    </div>
+    <div class="form-group">
+      <label class="form-label">指定给</label>
+      <select class="form-select" id="mTaskAssignee">
+        <option value="keke">可可</option>
+        <option value="cheng">诚诚</option>
+        <option value="both">两人都有</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#f0f4f8;color:#888;" onclick="closeModal()">取消</button>
+      <button class="btn btn-parent-primary" onclick="saveTask(null)">保存</button>
+    </div>
+  `);
+}
+
+function editTask(taskId) {
+  const data = getData();
+  const task = data.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  showModal(`
+    <div class="modal-title">✏️ 编辑任务</div>
+    <div class="form-group">
+      <label class="form-label">任务名称</label>
+      <input class="form-input" id="mTaskName" value="${task.name}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">金币数量</label>
+      <input class="form-input" id="mTaskCoins" type="number" min="1" value="${task.coins}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">指定给</label>
+      <select class="form-select" id="mTaskAssignee">
+        <option value="keke" ${task.assignee==='keke'?'selected':''}>可可</option>
+        <option value="cheng" ${task.assignee==='cheng'?'selected':''}>诚诚</option>
+        <option value="both" ${task.assignee==='both'?'selected':''}>两人都有</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#f0f4f8;color:#888;" onclick="closeModal()">取消</button>
+      <button class="btn btn-parent-primary" onclick="saveTask('${taskId}')">保存</button>
+    </div>
+  `);
+}
+
+function saveTask(taskId) {
+  const name = document.getElementById('mTaskName').value.trim();
+  const coins = parseInt(document.getElementById('mTaskCoins').value);
+  const assignee = document.getElementById('mTaskAssignee').value;
+
+  if (!name) { showToast('请输入任务名称'); return; }
+  if (!coins || coins < 1) { showToast('请输入有效的金币数量'); return; }
+
+  const data = getData();
+  if (taskId) {
+    const task = data.tasks.find(t => t.id === taskId);
+    if (task) { task.name = name; task.coins = coins; task.assignee = assignee; }
+  } else {
+    data.tasks.push({ id: uid(), name, coins, assignee, active: true });
+  }
+  saveData(data);
+  closeModal();
+  showToast(taskId ? '✅ 任务已更新' : '✅ 任务已添加');
+  renderParentContent('tasks');
+}
+
+function deleteTask(taskId) {
+  if (!confirm('确定要删除这个任务吗？')) return;
+  const data = getData();
+  data.tasks = data.tasks.filter(t => t.id !== taskId);
+  saveData(data);
+  showToast('🗑️ 任务已删除');
+  renderParentContent('tasks');
+}
+
+// ===== REWARD CRUD =====
+function addReward() {
+  showModal(`
+    <div class="modal-title">➕ 添加奖励</div>
+    <div class="form-group">
+      <label class="form-label">奖励名称</label>
+      <input class="form-input" id="mRewardName" placeholder="例如：看动画片30分钟">
+    </div>
+    <div class="form-group">
+      <label class="form-label">所需金币</label>
+      <input class="form-input" id="mRewardCoins" type="number" min="1" placeholder="例如：30">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#f0f4f8;color:#888;" onclick="closeModal()">取消</button>
+      <button class="btn btn-parent-primary" onclick="saveReward(null)">保存</button>
+    </div>
+  `);
+}
+
+function editReward(rewardId) {
+  const data = getData();
+  const reward = data.rewards.find(r => r.id === rewardId);
+  if (!reward) return;
+  showModal(`
+    <div class="modal-title">✏️ 编辑奖励</div>
+    <div class="form-group">
+      <label class="form-label">奖励名称</label>
+      <input class="form-input" id="mRewardName" value="${reward.name}">
+    </div>
+    <div class="form-group">
+      <label class="form-label">所需金币</label>
+      <input class="form-input" id="mRewardCoins" type="number" min="1" value="${reward.coins}">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#f0f4f8;color:#888;" onclick="closeModal()">取消</button>
+      <button class="btn btn-parent-primary" onclick="saveReward('${rewardId}')">保存</button>
+    </div>
+  `);
+}
+
+function saveReward(rewardId) {
+  const name = document.getElementById('mRewardName').value.trim();
+  const coins = parseInt(document.getElementById('mRewardCoins').value);
+
+  if (!name) { showToast('请输入奖励名称'); return; }
+  if (!coins || coins < 1) { showToast('请输入有效的金币数量'); return; }
+
+  const data = getData();
+  if (rewardId) {
+    const reward = data.rewards.find(r => r.id === rewardId);
+    if (reward) { reward.name = name; reward.coins = coins; }
+  } else {
+    data.rewards.push({ id: uid(), name, coins, active: true });
+  }
+  saveData(data);
+  closeModal();
+  showToast(rewardId ? '✅ 奖励已更新' : '✅ 奖励已添加');
+  renderParentContent('rewards');
+}
+
+function deleteReward(rewardId) {
+  if (!confirm('确定要删除这个奖励吗？')) return;
+  const data = getData();
+  data.rewards = data.rewards.filter(r => r.id !== rewardId);
+  saveData(data);
+  showToast('🗑️ 奖励已删除');
+  renderParentContent('rewards');
+}
+
+// ===== COIN ADJUST =====
+function adjustCoins(child) {
+  const data = getData();
+  const childName = child === 'keke' ? '可可' : '诚诚';
+  const current = data.coins[child];
+  showModal(`
+    <div class="modal-title">🪙 调整 ${childName} 的金币</div>
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="font-size:14px;color:#888;">当前余额</div>
+      <div style="font-size:36px;font-weight:800;color:var(--parent-gold);">${current} 🪙</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">调整数量（正数增加，负数减少）</label>
+      <input class="form-input" id="mCoinAmount" type="number" placeholder="例如：+10 或 -5">
+    </div>
+    <div class="form-group">
+      <label class="form-label">备注（可选）</label>
+      <input class="form-input" id="mCoinNote" placeholder="例如：奖励表现好">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" style="background:#f0f4f8;color:#888;" onclick="closeModal()">取消</button>
+      <button class="btn btn-parent-primary" onclick="doAdjustCoins('${child}')">确认</button>
+    </div>
+  `);
+}
+
+function doAdjustCoins(child) {
+  const amount = parseInt(document.getElementById('mCoinAmount').value);
+  const note = document.getElementById('mCoinNote').value.trim() || (amount > 0 ? '家长奖励' : '家长扣除');
+
+  if (isNaN(amount) || amount === 0) { showToast('请输入有效的数量'); return; }
+
+  const data = getData();
+  const newBalance = data.coins[child] + amount;
+  if (newBalance < 0) { showToast('金币不能为负数'); return; }
+
+  data.coins[child] = newBalance;
+  data.history.push({ id: uid(), child, type: 'manual', name: note, amount, time: Date.now() });
+  saveData(data);
+  closeModal();
+  showToast(`✅ ${child === 'keke' ? '可可' : '诚诚'} ${amount > 0 ? '+' : ''}${amount} 🪙`);
+  renderParentContent('coins');
+}
+
+// ===== MODAL =====
+function showModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ===== PWA SERVICE WORKER =====
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// ===== INIT =====
+// Ensure default data exists
+(function init() {
+  const existing = localStorage.getItem('familyRewards');
+  if (!existing) {
+    saveData(JSON.parse(JSON.stringify(DEFAULT_DATA)));
+  }
+})();
+</script>
+</body>
+</html>
